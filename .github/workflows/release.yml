@@ -1,0 +1,51 @@
+name: Test and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet .
+      - run: go test .
+      - name: Build
+        shell: bash
+        run: go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$(tr -d '[:space:]' < VERSION)" -o NB6-Launcher.exe .
+      - name: Check for updates against the real GitHub
+        shell: bash
+        run: ./NB6-Launcher.exe --list | tee list.txt && grep -q windows list.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher
+          path: NB6-Launcher.exe
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: launcher
+      - name: Publish when VERSION is new
+        run: |
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" NB6-Launcher.exe --target "$GITHUB_SHA" --title "NB6 Launcher ${tag#v}" --generate-notes

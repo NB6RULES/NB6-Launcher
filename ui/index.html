@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,">
+<title>NB6 Launcher</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf1f5;--card:#fff;--ink:#13202d;--soft:#536273;--line:#d6dde5;--fill:#e6ecf2;
+ --go:#0b5f8c;--go-ink:#fff;--due:#ffd79c;--due-ink:#5a2f00;--due-line:#e09a35;--bad:#a92a1e;--on:#1c7f4c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f151c;--card:#17202a;--ink:#e7edf3;--soft:#9aa9b8;--line:#2a3643;--fill:#22303d;
+ --go:#6cbbe6;--go-ink:#08202e;--due:#f0b255;--due-ink:#2c1700;--due-line:#f0b255;--bad:#ff9c8f;--on:#6fd3a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 13px;min-height:32px;cursor:pointer}
+button:hover{background:var(--fill)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+button.due{background:var(--due);border-color:var(--due-line);color:var(--due-ink);font-weight:600}
+button.go:hover:enabled,button.due:hover:enabled{filter:brightness(1.07)}
+button.dots{padding:5px 0;width:34px;font-weight:700}
+button.link{border:0;background:none;padding:2px 0;min-height:0;color:var(--go);text-decoration:underline;text-underline-offset:3px;text-align:left}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;padding:26px 28px 20px}
+header>div{flex:1 1 300px}
+h1{font:600 30px/1.15 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+p{margin:0}.soft{color:var(--soft)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+#note{margin:0 28px 16px;padding:10px 14px;border:1px solid var(--due-line);border-radius:8px;background:var(--card);display:flex;gap:14px;align-items:center;justify-content:space-between}
+[hidden]{display:none!important}
+main{margin:0 28px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.row{display:grid;grid-template-columns:minmax(210px,1.5fr) repeat(4,minmax(140px,1fr));border-top:1px solid var(--line)}
+.row>*{padding:13px 14px;min-width:0}
+.row>*+*{border-left:1px solid var(--line)}
+.head{border-top:0;position:sticky;top:0;background:var(--card);z-index:1;border-radius:12px 12px 0 0;box-shadow:0 1px 0 var(--line)}
+.head>*{padding:11px 14px}
+.head b{display:block;font-weight:600}
+.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--soft);margin-right:6px}
+.dot.on::before{background:var(--on)}
+.app{display:flex;gap:12px;align-items:flex-start}
+.app img,.app i{width:42px;height:42px;border-radius:10px;flex:none}
+.app i{display:grid;place-items:center;background:var(--fill);color:var(--soft);font:600 18px "Segoe UI Variable Display","Segoe UI",sans-serif}
+.app h2{font-size:15px;font-weight:600;margin:0;line-height:1.25}
+.app h2 button{color:inherit;text-decoration:none;font-weight:600}
+.app h2 button:hover{text-decoration:underline;background:none}
+.cell .acts{gap:6px;flex-wrap:nowrap}.cell .acts button{padding-inline:11px}.cell .acts .dots{padding-inline:0;flex:none}
+.cell{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.cell small,.app small{font-size:12.5px;color:var(--soft);display:block;overflow-wrap:anywhere}
+.cell .what{color:var(--ink)}
+.cell .err{color:var(--bad)}
+.tag{display:none;font-weight:600}
+progress{width:100%;height:6px;accent-color:var(--go);display:block}
+footer{padding:16px 28px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--soft)}
+label{display:flex;gap:8px;align-items:center;cursor:pointer}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px 24px;max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgb(8 16 24/.5)}
+dialog h2{font:600 21px/1.2 "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0 0 6px}
+dialog p,dialog ol,dialog ul{margin:0 0 12px}dialog ol,dialog ul{padding-left:20px}dialog li{margin:5px 0}
+dialog pre{white-space:pre-wrap;font:12px/1.45 "Segoe UI",sans-serif;max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 14px;background:var(--bg)}
+dialog .acts{margin-top:16px}dialog progress{margin:6px 0 12px}
+.err{color:var(--bad)}
+h3{font-size:14px;margin:16px 0 4px}dialog .list{list-style:none;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.list.scroll{max-height:270px;overflow:auto}
+.list li{display:flex;gap:8px;align-items:center;margin:0;padding:8px 10px;border-top:1px solid var(--line)}.list li:first-child{border-top:0}.list span{flex:1;min-width:0}.list b{font-weight:600}.list small{display:block;color:var(--soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list em{font-style:normal;color:var(--soft);min-width:78px;text-align:center}
+#web{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-rows:auto 1fr;z-index:5}
+#web div{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+#web b{flex:1}
+#web iframe{border:0;width:100%;height:100%;background:#fff}
+@media(max-width:900px){
+ .row{grid-template-columns:1fr 1fr}.app{grid-column:1/-1}.row>*{border-left:0!important}.row .cell{padding-top:0}
+ .cell.none{display:none}.tag{display:inline}.head{position:static}.head>:first-child,.head>.plain{display:none}
+ header,footer{padding-left:16px;padding-right:16px}main,#note{margin-left:16px;margin-right:16px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .12s,filter .12s}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1 id="sum">Looking for your apps</h1><p class="soft" id="when" role="status"></p></div>
+ <div class="acts" style="flex:none"><button id="check">Check now</button><button id="all" class="due" hidden>Update all</button></div>
+</header>
+<div id="note" hidden><span></span><button hidden></button></div>
+<main id="grid"></main>
+<footer><label><input type="checkbox" id="signin"> Check when I sign in, and open only if something needs an update</label><span id="ver"></span></footer>
+<dialog id="box" aria-labelledby="boxtitle"></dialog>
+<section id="web" hidden><div><button id="back">Back to apps</button><b></b><button id="out">Open in browser</button></div></section>
+<script>
+const KEY="{{KEY}}",$=s=>document.querySelector(s),NAMES={windows:"Windows",android:"Android",ios:"iPhone",web:"Web"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S=null,panel=null,licence=null,html={},wait=0,lost=0;
+async function api(path,body){
+ const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers:{"X-Key":KEY},body:body&&JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw Error(j.error||"That didn't work.");return j}
+function put(el,key,h){ // redraw only what changed, and keep the keyboard focus where it was
+ if(html[key]===h)return;html[key]=h;
+ const f=el.contains(document.activeElement)&&document.activeElement.dataset.k;el.innerHTML=h;
+ if(f)el.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus()}
+const bar=j=>`<progress ${j.part>=0?`value="${j.part.toFixed(3)}"`:""} aria-label="${esc(j.text.split(",")[0])}"></progress>`;
+const btn=(k,text,cls="",dis="")=>`<button data-k="${esc(k)}" class="${cls}" ${dis}>${text}</button>`;
+function cell(a,t,p){
+ if(!t)return `<div class="cell none"></div>`;
+ const j=t.job,name=t.title||a.name;let b="",s="";
+ const have=t.installed,k=x=>`${x}|${t.id}`,on=`aria-label="Open ${esc(name)} (${NAMES[p]})"`;
+ if(j&&j.busy){b=btn(k("cancel"),"Cancel");s=`<small class="what">${esc(j.text)}</small>`;
+  return `<div class="cell"><span class="tag">${NAMES[p]}</span>${s}${bar(j)}${b}</div>`}
+ if(t.status=="web"){b=btn(k("web"),"Open","go",on);s=`<small>Always the latest</small>`}
+ else if(t.status=="update"){b=`<div class="acts">${btn(k("update"),"Update","due",`aria-label="Update ${esc(name)} (${NAMES[p]})"`)}${btn(k("open"),"Open","",on)}</div>`;
+  s=`<small><span class="what">${esc(t.latest)}</span> is out. You have ${esc(have=="other build"?"another build":have)}</small>`}
+ else if(t.status=="held"){b=btn(k("open"),"Open","go",on);s=`<small>${esc(have)}, your choice. Latest is ${esc(t.latest)}</small>`}
+ else if(t.status=="current"){b=btn(k("open"),"Open","go",on);s=`<small>${esc(have)}, up to date</small>`}
+ else{b=btn(k("open"),"Open","",on);s=`<small>${esc(t.latest)}. First open fetches ${esc(t.size).replace(" ","&nbsp;")}</small>`}
+ const more=btn(k("more"),"&#8943;","dots",`title="Versions and links" aria-label="Versions and links for ${esc(name)} (${NAMES[p]})"`);
+ b=b.startsWith("<div")?b.replace(/<\/div>$/,more+"</div>"):`<div class="acts">${b}${more}</div>`;
+ if(t.title)s=`<small class="what">${esc(t.title)}</small>`+s;
+ if(t.preview)s+=`<small>Preview build</small>`;
+ if(j&&j.error)s+=`<small class="err" role="alert">${esc(j.error)}</small><div class="acts">${j.fix?btn(k("reinstall"),"Remove and reinstall"):""}${btn(k("cancel"),"Dismiss")}</div>`;
+ return `<div class="cell" title="${esc(t.note||"")}"><span class="tag">${NAMES[p]}</span>${b}${s}</div>`}
+const droidSays=()=>S.jobs.android?.busy?S.jobs.android.text.split(",")[0]:!S.android.ready?"Set up":S.android.running?"Running":"Off";
+const iosSays=()=>S.jobs.ios?.busy?S.jobs.ios.text.split(",")[0]:S.ios.running?"Running":!S.ios.phone?"Set up":"Off";
+function draw(){
+ const n=S.updates,apps=S.apps,busy=S.jobs.check?.busy;
+ $("#sum").textContent=n?`${n} update${n>1?"s":""} waiting`:!apps.length?(busy?"Looking for your apps":"No apps to show yet"):apps.some(a=>a.targets.some(t=>t.status=="current"))?"Everything is up to date":`${apps.length} apps, ready to open`;
+ $("#when").textContent=S.jobs.all?.busy?S.jobs.all.text:busy?"Checking GitHub":S.checked?`Checked ${S.checked}`:"";
+ $("#check").disabled=!!busy;$("#all").hidden=!n;$("#all").disabled=!!S.jobs.all?.busy;
+ const self=S.jobs.self,note=$("#note"),nb=note.querySelector("button");
+ const msg=self?.error||(self?.busy?self.text:"")||(S.self?`Launcher ${S.self} is out. You have ${S.version}.`:"")||S.problem;
+ note.hidden=!msg;note.firstElementChild.textContent=msg;nb.hidden=!S.self||!!self?.busy;nb.textContent="Update launcher";
+ const g=$("#grid"),want=["head",...apps.map(a=>a.repo)];
+ if(g.dataset.rows!==want.join()){g.dataset.rows=want.join();html={};g.innerHTML=want.map((w,i)=>`<div class="row ${i?"":"head"}"></div>`).join("")}
+ g.hidden=!apps.length;
+ put(g.children[0],"head",`<div><b>App</b></div><div class="plain"><b>Windows</b><span class="soft">Own window</span></div>
+  <div><b>Android</b>${btn("panel|android",`<span class="dot ${S.android.running?"on":""}">Sandbox: ${esc(droidSays())}</span>`,"link")}</div>
+  <div><b>iPhone</b>${btn("panel|ios",`<span class="dot ${S.ios.running?"on":""}">Sandbox: ${esc(iosSays())}</span>`,"link")}</div>
+  <div class="plain"><b>Web</b><span class="soft">Inside this window</span></div>`);
+ apps.forEach((a,i)=>{const by=Object.fromEntries(a.targets.map(t=>[t.platform,t]));
+  put(g.children[i+1],a.repo,`<div class="app">${a.icon?`<img src="/icons/${encodeURIComponent(a.repo)}.png" alt="">`:`<i aria-hidden="true">${esc(a.name[0])}</i>`}<div><h2>${btn("repo|"+a.repo,esc(a.name),"link",'title="Open on GitHub"')}</h2><small>${esc(a.desc)}</small></div></div>`+["windows","android","ios","web"].map(p=>cell(a,by[p],p)).join(""))});
+ if(document.activeElement!==$("#signin"))$("#signin").checked=S.signin;
+ $("#ver").textContent=`Launcher ${S.version}`;
+ if(panel)drawPanel()}
+async function copy(text,b){
+ try{await navigator.clipboard.writeText(text)}catch{const a=document.createElement("textarea");a.value=text;b.after(a);a.select();document.execCommand("copy");a.remove()}
+ b.textContent="Copied";b.focus();setTimeout(()=>{if(b.isConnected)b.textContent="Copy link"},1600)}
+function drawMore(id){
+ const f=S.apps.flatMap(a=>a.targets.map(t=>({a,t}))).find(x=>x.t.id===id);if(!f)return shut();
+ const {a,t}=f,j=t.job,busy=j?.busy,file={windows:".exe",android:".apk",ios:".ipa",web:"Web address"},ext=/\.zip$/.test(t.url)?".zip":file[t.platform];
+ const link=(name,url)=>`<li><span><b>${name}</b><small>${esc(url)}</small></span>${btn("copy|"+url,"Copy link")}</li>`;
+ let h=`<h2 id="boxtitle">${esc(t.title||a.name)} for ${NAMES[t.platform]}</h2>${t.note?`<p class="soft">${esc(t.note)}</p>`:""}
+  <h3>Links</h3><ul class="list">${link(t.platform=="web"?ext:`${esc(t.latest)}, ${ext}`,t.url)}${t.source?link("SideStore and AltStore source",t.source):""}</ul>`;
+ if(busy)h+=`<p>${esc(j.text)}</p>${bar(j)}`;
+ if(j?.error)h+=`<p class="err" role="alert">${esc(j.error)}</p>${j.fix?`<div class="acts">${btn("redo|"+id,"Remove app data and install")}</div>`:""}`;
+ const vs=t.versions||[];
+ if(vs.length>1)h+=`<h3>Versions</h3><p class="soft">Pick any version. After a rollback, the launcher stays quiet until something newer than today's latest comes out.</p><ul class="list scroll">${vs.map((v,i)=>`<li><span><b>${esc(v.label)}${i?"":" (latest)"}</b><small>${esc(v.date)}, ${esc(v.size)}</small></span>${btn("copy|"+v.url,"Copy link")}${v.have?`<em>In use</em>`:btn(`pick|${id}|${v.pick}`,i?"Roll back":"Install","",busy?"disabled":"")}</li>`).join("")}</ul>`;
+ else if(t.platform!="web")h+=`<p class="soft">Only one version is published, so there is nothing to roll back to.</p>`;
+ h+=`<div class="acts">${busy?btn("cancel|"+id,"Cancel"):""}${btn("close","Close")}</div>`;
+ put($("#box"),"box",h);if(!$("#box").open)$("#box").showModal()}
+function drawPanel(){
+ if(panel.includes("/"))return drawMore(panel);
+ const j=S.jobs[panel],busy=j?.busy,pc=S.pc,box=$("#box");let h="";
+ const err=j?.error?`<p class="err" role="alert">${esc(j.error)}</p>`:"",work=busy?`<p>${esc(j.text)}</p>${bar(j)}`:"";
+ const close=btn("close","Close");
+ if(panel=="android"){
+  h=`<h2 id="boxtitle">Android sandbox</h2>`;
+  if(S.android.ready){
+   h+=`<p>${S.android.running?"Your Android phone is running in its own window.":"Your Android phone is set up and switched off. It starts when you open an Android app."}</p>
+   <p class="soft">Apps in it can't see your files. Bluetooth isn't available, and GPS is whatever position you set in the emulator's menu.</p>${work}${err}
+   <div class="acts">${busy?btn("cancel|android","Cancel"):S.android.running?btn("box|stop","Shut down"):btn("box|start","Start","go")}${/Hypervisor/.test(j?.error||"")?btn("box|hypervisor","Turn it on"):""}${busy?"":btn("box|delete",sure?"Yes, delete it and its data":"Delete sandbox")}${close}</div>`}
+  else if(busy)h+=`${work}<p class="soft">You can close this box and keep using the launcher.</p><div class="acts">${btn("cancel|android","Cancel")}${close}</div>`;
+  else if(licence?.text)h+=`<p>This downloads ${esc(licence.size)} from Google and needs 16 GB free. You have ${esc(pc.free||"an unknown amount")} free.</p>${err}
+   <pre tabindex="0" aria-label="Google's licence">${esc(licence.text)}</pre>
+   <div class="acts">${btn("box|setup","Accept Google's licence and set up","go")}${close}</div>`;
+  else h+=`<p>A private Android 15 phone that lives in one folder, separate from the rest of your PC and from Android Studio.</p>
+   ${licence?.error?`<p class="err" role="alert">${esc(licence.error)}</p>`:""}${err}<div class="acts">${btn("licence",licence?.busy?"Asking Google":"Continue","go",licence?.busy?"disabled":"")}${close}</div>`}
+ else{
+  h=`<h2 id="boxtitle">iPhone sandbox</h2>`;
+  if(S.ios.running||S.ios.phone){
+   h+=`<p>${S.ios.running?"The virtual iPhone is running in its own window.":"Your virtual iPhone is ready and switched off. It starts when you open an iPhone app, in about a minute."}</p>
+   <p class="soft">Camera, Bluetooth, LiDAR, App Store and Apple ID don't work in it. For those, use PhonePad with your real iPhone.</p>${work}${err}
+   <div class="acts">${busy?btn("cancel|ios","Cancel"):S.ios.running?btn("box|stop","Shut down"):btn("box|start","Start","go")}${close}</div>`}
+  else h+=`<p>This uses vphone-windows, a free open-source program that runs real iOS 27. It is separate from this launcher, new, and not code-signed.</p>
+   <ul><li>Memory: 16 GB or more. You have ${pc.memory||"?"} GB.</li><li>Free space: about 75 GB. You have ${esc(pc.free||"?")}.</li><li>Graphics: tested only on NVIDIA. You have ${esc(pc.graphics||"an unknown card")}.</li></ul>
+   <ol><li>${S.ios.app?"vphone-windows is installed.":"Download the setup file from its GitHub page and run it."}</li><li>In vphone-windows, choose <b>Make an iPhone 16</b>. It downloads 13.5 GB from Apple and takes about 40 minutes.</li><li>Come back here. The launcher notices by itself.</li></ol>${err}
+   <div class="acts">${S.ios.app?btn("box|make","Open vphone-windows","go"):btn("box|get","Get vphone-windows","go")}${close}</div>`}
+ put(box,"box",h);if(!box.open)box.showModal()}
+let sure=false;
+function shut(){panel=null;sure=false;licence=null;html.box="";$("#box").close()}
+$("#box").addEventListener("close",()=>{panel=null;sure=false;html.box=""});
+function web(a,t){const w=$("#web");w.hidden=false;w.querySelector("b").textContent=a.name;w.dataset.repo=a.repo;w.querySelector("iframe")?.remove();
+ const f=document.createElement("iframe");f.title=a.name;f.referrerPolicy="no-referrer";f.allow="fullscreen; clipboard-write; picture-in-picture; autoplay";f.src=t.url;w.append(f);$("#back").focus()}
+$("#back").onclick=()=>{$("#web iframe")?.remove();$("#web").hidden=true};
+$("#out").onclick=()=>go(()=>api("link",{repo:$("#web").dataset.repo,what:"web"}));
+async function go(f){try{await f()}catch(e){$("#note").hidden=false;$("#note span").textContent=e.message;wait=Date.now()+5000;return}poll()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-k]");if(!b||!S)return;
+ const [what,id,pick]=b.dataset.k.split("|"),t=S.apps.flatMap(a=>a.targets.map(t=>({a,t}))).find(x=>x.t.id===id);
+ if(what=="panel"){panel=id;drawPanel()}
+ else if(what=="close")shut();
+ else if(what=="more"){panel=id;drawPanel()}
+ else if(what=="copy")copy(id,b);
+ else if(what=="repo")go(()=>api("link",{repo:id}));
+ else if(what=="web")web(t.a,t.t);
+ else if(what=="cancel")go(()=>api("cancel",{id}));
+ else if(what=="licence"){licence={busy:true};drawPanel();api("licence").then(r=>licence=r,e=>licence={error:e.message}).then(()=>panel&&drawPanel())}
+ else if(what=="box"){if(id=="delete"&&!sure){sure=true;drawPanel();return}sure=false;go(()=>api("sandbox",{which:panel,action:id}))}
+ else if(t){const p=t.t.platform;
+  if(p=="android"&&!S.android.ready||p=="ios"&&!S.ios.phone&&!S.ios.running){panel=p;drawPanel();return}
+  go(()=>api("act",what=="pick"?{id,action:"update",pick}:what=="redo"||what=="reinstall"?{id,action:"reinstall",pick:t.t.job?.pick||""}:{id,action:what}))}});
+$("#check").onclick=()=>go(()=>api("check",{}));
+$("#all").onclick=()=>go(()=>api("all",{}));
+$("#note button").onclick=()=>go(()=>api("self",{}));
+$("#signin").onchange=e=>go(()=>api("signin",{on:e.target.checked?"yes":"no"}));
+let turn=0;
+async function poll(){
+ const me=++turn;let s;
+ try{s=await api("state");lost=0}catch{if(++lost>2){$("#sum").textContent="The launcher has stopped";$("#when").textContent="Close this window and start it again."}}
+ if(me!==turn)return;
+ if(s){S=s;if(Date.now()>wait)draw()}
+ setTimeout(()=>me===turn&&poll(),s&&Object.values(s.jobs).concat(s.apps.flatMap(a=>a.targets.map(t=>t.job||{}))).some(j=>j.busy)?600:2000)}
+poll();
+</script>
+</body>
+</html>
