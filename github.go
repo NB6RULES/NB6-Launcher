@@ -152,7 +152,7 @@ func platformOf(name string) string {
 }
 
 // newest picks each platform's latest build. Previews count only where nothing else exists.
-func newest(rels []ghRelease, zip string) map[string]build {
+func newest(rels []ghRelease) map[string]build {
 	out := map[string]build{}
 	for _, r := range rels {
 		if r.Draft {
@@ -160,9 +160,6 @@ func newest(rels []ghRelease, zip string) map[string]build {
 		}
 		for _, a := range r.Assets {
 			p := platformOf(a.Name)
-			if zip != "" && a.Name == zip {
-				p = "windows"
-			}
 			if p == "" {
 				continue
 			}
@@ -258,20 +255,16 @@ func (g *github) discover(maxAge time.Duration) ([]found, error) {
 		if r.Fork || r.Archived || e.Hide {
 			continue
 		}
-		zip := ""
-		if e.Zip != nil {
-			zip = e.Zip.Asset
-		}
 		path := "/repos/" + owner + "/" + r.Name + "/releases?per_page=100"
 		// A repo that never published an app is looked at again after a push, or once a day.
 		age := 24 * time.Hour
 		var rels []ghRelease
-		if c, ok := g.cached(path); ok && !c.Missing && json.Unmarshal(c.Body, &rels) == nil && len(newest(rels, zip)) > 0 {
+		if c, ok := g.cached(path); ok && !c.Missing && json.Unmarshal(c.Body, &rels) == nil && len(newest(rels)) > 0 {
 			age = maxAge
 		}
 		rels = nil
 		note(g.get(path, r.PushedAt, age, &rels))
-		builds := newest(rels, zip)
+		builds := newest(rels)
 		if len(builds) == 0 || !releasedEverywhere(rels) {
 			// Some repos keep the program itself in the root folder.
 			var files []ghFile

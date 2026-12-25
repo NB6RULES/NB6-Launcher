@@ -550,3 +550,36 @@ func TestLauncherUpdateWaitsForTheUser(t *testing.T) {
 		t.Fatal("offered the version already running")
 	}
 }
+
+// PhonePad comes as an installer, and older copies came from a zip.
+func TestInstallerApp(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a stand-in for the installer")
+	}
+	h := hub(t)
+	h.repo("PhonePad", "1", h.release("v1.3.0", "", false, "2026-12-25T15:00:00Z", "PhonePad-Setup.exe", "MZ-setup"),
+		h.release("v1.1.0", "", false, "2026-12-25T14:00:00Z", "PhonePad.zip", "zip"))
+	l := lab(t, h)
+	put := func(f, s string) { writeFile(filepath.Join(l.phone.local, filepath.FromSlash(f)), []byte(s)) }
+	put("PhonePad/app/VERSION", "1.1.0\n")
+	l.recheck(t)
+	id := "PhonePad/windows"
+	if x := l.target(id); x.Status != "update" || x.Installed != "1.1.0" || x.Path != "" || len(x.Versions) != 1 {
+		t.Fatalf("%+v", x)
+	}
+	ran := ""
+	setTestSetup(func(p string) error {
+		b, _ := os.ReadFile(p)
+		ran = string(b)
+		put("Programs/PhonePad/PhonePad.exe", "MZ")
+		put("Programs/PhonePad/_internal/VERSION", "1.3.0")
+		return nil
+	})
+	l.act(id, "update", "")
+	if e := wait(t, l, id); e != "" || ran != "MZ-setup" {
+		t.Fatal(e, ran)
+	}
+	if x := l.target(id); x.Status != "current" || x.Installed != "1.3.0" || !strings.HasSuffix(x.Path, "PhonePad.exe") {
+		t.Fatalf("%+v", x)
+	}
+}

@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-var version = "1.0.0"
+var version = "1.0.1"
 
 var testMode bool // lets tests download from this machine
 
@@ -152,7 +152,7 @@ func (l *launcher) check(maxAge time.Duration) {
 		} else {
 			l.set.Checked = time.Now()
 		}
-		if b, ok := newest(rels, "")["windows"]; ok && b.File == selfFile && newer(b.Label, version) {
+		if b, ok := newest(rels)["windows"]; ok && b.File == selfFile && newer(b.Label, version) {
 			l.self = &b
 		}
 		l.save()
@@ -188,6 +188,8 @@ func (l *launcher) same(path string, st os.FileInfo, digest string) bool {
 	return v
 }
 
+func isFile(p string) bool { st, err := os.Stat(p); return err == nil && !st.IsDir() }
+
 func (l *launcher) ownFile(repo, file string) string { return filepath.Join(l.dir, "apps", repo, file) }
 
 // inspect fills in what is installed. The program file itself is compared with GitHub's
@@ -209,15 +211,20 @@ func (l *launcher) inspect(t *target) {
 			}
 		}
 	case "windows":
-		if z := catalog[t.repo].Zip; z != nil {
-			v, err := os.ReadFile(filepath.Join(l.phone.local, filepath.FromSlash(z.Dir), z.Version))
-			if err != nil {
-				return
+		if s := catalog[t.repo].Setup; s != nil {
+			for _, f := range s.Version {
+				v, err := os.ReadFile(filepath.Join(l.phone.local, filepath.FromSlash(f)))
+				if err != nil {
+					continue
+				}
+				t.Installed, t.Status = strings.TrimSpace(string(v)), "current"
+				if newer(b.Label, t.Installed) {
+					t.Status = "update"
+				}
+				break
 			}
-			t.Installed, t.Status = strings.TrimSpace(string(v)), "current"
-			t.Path = filepath.Join(l.phone.local, filepath.FromSlash(z.Dir))
-			if newer(b.Label, t.Installed) {
-				t.Status = "update"
+			if p := filepath.Join(l.phone.local, filepath.FromSlash(s.Exe)); isFile(p) {
+				t.Path = p
 			}
 			return
 		}
@@ -404,13 +411,10 @@ func (l *launcher) do(ctx context.Context, t *target, action string, say func(st
 				return err
 			}
 		}
-		if action != "open" || t.Path == "" {
-			return nil // updated, or its own installer has taken over
+		if action != "open" {
+			return nil
 		}
 		say("Opening", -1)
-		if z := catalog[t.repo].Zip; z != nil {
-			return start(filepath.Join(t.Path, filepath.FromSlash(z.Run[0])), t.Path, z.Run[1:]...)
-		}
 		return start(t.Path, filepath.Dir(t.Path))
 	case "android", "ios":
 		return l.phoneApp(ctx, t, action, say)
@@ -424,20 +428,21 @@ func (l *launcher) progress(say func(string, float64), what string) func(int64, 
 
 func (l *launcher) fetchWindows(ctx context.Context, t *target, say func(string, float64)) error {
 	b := t.build
-	if z := catalog[t.repo].Zip; z != nil {
+	if s := catalog[t.repo].Setup; s != nil {
 		file := filepath.Join(l.dir, "downloads", b.File)
 		if err := download(ctx, l.client, b.URL, file, b.Size, b.Digest, l.progress(say, "Downloading")); err != nil {
 			return err
 		}
 		defer os.Remove(file)
-		dir := filepath.Join(l.dir, "setup", t.repo)
-		os.RemoveAll(dir)
-		if err := unzip(ctx, file, dir, func(int64, int64) {}); err != nil {
+		say("Installing. If it's open, close it now", -1)
+		if err := runSetup(file); err != nil {
 			return err
 		}
-		say("Finish in the installer window", -1)
-		t.Path = ""
-		return runScript(ctx, filepath.Join(dir, filepath.FromSlash(z.Installer)))
+		t.Path = filepath.Join(l.phone.local, filepath.FromSlash(s.Exe))
+		if !isFile(t.Path) {
+			return errors.New("the installer finished, but the app isn't where it should be")
+		}
+		return nil
 	}
 	dest := t.Path // an app already on the Desktop or in Downloads is updated where it is
 	if dest == "" {

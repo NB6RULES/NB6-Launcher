@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -112,13 +111,13 @@ func start(path, dir string, args ...string) error {
 	return nil
 }
 
-// runScript shows a batch file in its own console and waits for it.
-func runScript(ctx context.Context, path string) error {
-	c := exec.CommandContext(ctx, filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe"))
-	c.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd.exe /d /s /c ""` + path + `""`, CreationFlags: windows.CREATE_NEW_CONSOLE}
-	c.Dir = filepath.Dir(path)
+// runSetup runs an Inno Setup installer the way PhonePad's own Update button does, showing only its
+// progress. It is not stopped halfway, because that could leave the app broken.
+func runSetup(path string) error {
+	c := exec.Command(path, "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-")
+	c.Env = cleanEnv()
 	if err := c.Run(); err != nil {
-		return errors.New("the installer stopped before it finished")
+		return errors.New("the installer did not finish. Close the app and try again")
 	}
 	return nil
 }

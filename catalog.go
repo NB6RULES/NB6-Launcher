@@ -9,11 +9,10 @@ const (
 	selfFile = "NB6-Launcher.exe"
 )
 
-type zipInstall struct {
-	Asset, Installer string   // file in the release, and the script to run inside it
-	Dir              string   // where that script installs, below %LOCALAPPDATA%
-	Version          string   // text file in Dir holding the installed version
-	Run              []string // program and arguments, relative to Dir
+// setup describes an app whose download is an installer. Paths are below %LOCALAPPDATA%.
+type setup struct {
+	Exe     string   // the installed program
+	Version []string // text files that may hold the installed version, newest layout first
 }
 
 type entry struct {
@@ -22,7 +21,7 @@ type entry struct {
 	Notes      map[string]string // platform -> what will not work in the sandbox
 	Web        string
 	Source     string // SideStore and AltStore source, when it is not a source.json in the release
-	Zip        *zipInstall
+	Setup      *setup
 	Hide       bool
 }
 
@@ -37,9 +36,9 @@ var catalog = map[string]entry{
 		}},
 	"OBRA-powersupply":    {Name: "PSU Studio", Desc: "MP711128 bench power supply control"},
 	"Front-Wing-Designer": {Name: "Front Wing Designer", Desc: "Front wing geometry, CFD and STEP export"},
-	"PhonePad": {Name: "PhonePad", Desc: "Mirror and control your real iPhone",
-		Zip: &zipInstall{Asset: "PhonePad.zip", Installer: "PhonePad/Install PhonePad.bat",
-			Dir: "PhonePad/app", Version: "VERSION", Run: []string{"venv/Scripts/pythonw.exe", "app.py"}}},
+	"PhonePad": {Name: "PhonePad", Desc: "Mirror and control your real phone",
+		Setup: &setup{Exe: "Programs/PhonePad/PhonePad.exe",
+			Version: []string{"Programs/PhonePad/_internal/VERSION", "PhonePad/app/VERSION"}}},
 	"TeleStream": {Name: "TeleStream", Desc: "Stream video from Telegram chats", Web: "https://nb6rules.github.io/TeleStream/",
 		Source: "https://raw.githubusercontent.com/NB6RULES/TeleStream/main/sources.json"},
 	"Bahrain-Speed-Camera": {Name: "Bahrain Speed Camera", Desc: "Speed camera alerts by GPS",
