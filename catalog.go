@@ -49,7 +49,9 @@ var catalog = map[string]entry{
 		Web: "https://airfoil-cfd-studio.streamlit.app/?embed=true"},
 	"Linkage-Designer": {Name: "Linkage Designer", Desc: "Pinned mechanism sketching"},
 	"Cusat-Mech-Drive": {Name: "CUSAT Mech Drive", Desc: "Mechanical notes library"},
-	"Urumi-Vision-Web": {Name: "Urumi Vision", Desc: "Web app"},
+	"Urumi-Vision-Web": {Name: "Urumi Vision"},
+
+	"Pixel-Art": {Name: "Pixel Art", Desc: "Bead placement pattern maker"},
 
 	"NB6RULES":             {Hide: true}, // portfolio site
 	"fab-purely-html-site": {Hide: true}, // Fab Academy site

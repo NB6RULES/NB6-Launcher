@@ -77,6 +77,12 @@ func (l *launcher) handler(host, key string) http.Handler {
 	post("/api/signin", func(in map[string]string) error { return setSignIn(in["on"] == "yes") })
 	post("/api/focus", func(map[string]string) error { focusWindow(); return nil })
 	post("/api/link", func(in map[string]string) error {
+		if in["what"] == "me" {
+			if in["repo"] == "site" {
+				return openLink("https://nadecbiju.me/")
+			}
+			return openLink("https://github.com/" + owner)
+		}
 		l.mu.Lock()
 		defer l.mu.Unlock()
 		for _, f := range l.found { // only addresses that came from GitHub's own list

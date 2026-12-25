@@ -32,6 +32,7 @@ var (
 	setDPI          = user32.NewProc("SetProcessDpiAwarenessContext")
 	getDPI          = user32.NewProc("GetDpiForSystem")
 	postMessage     = user32.NewProc("PostMessageW")
+	setAttribute    = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 	memoryStatus    = kernel32.NewProc("GlobalMemoryStatusEx")
 
 	mainWindow atomic.Uintptr
@@ -247,6 +248,10 @@ func window(address, data string) {
 	}
 	defer w.Destroy()
 	mainWindow.Store(uintptr(w.Window()))
+	// A title bar in the app's own colour. Older Windows versions ignore this.
+	dark, bar := uint32(1), uint32(0x120f0d) // 0x00BBGGRR
+	setAttribute.Call(uintptr(w.Window()), 20, uintptr(unsafe.Pointer(&dark)), 4)
+	setAttribute.Call(uintptr(w.Window()), 35, uintptr(unsafe.Pointer(&bar)), 4)
 	w.SetSize(int(680*scale), int(480*scale), webview.HintMin)
 	w.Navigate(address)
 	w.Run()

@@ -2,7 +2,7 @@
 
 All my apps in one Windows window: what is out of date, one click to open, and phone apps running on the PC.
 
-<img src="docs/launcher.png" width="760" alt="The launcher, with a row for each app and a column each for Windows, Android, iPhone and Web">
+<img src="docs/launcher.png" width="760" alt="The launcher, with a section each for Windows, Android, iPhone and Web apps">
 
 **[Download NB6-Launcher.exe](https://github.com/NB6RULES/NB6-Launcher/releases/latest/download/NB6-Launcher.exe)** for Windows 10 or 11, 64-bit. There is no installer. It isn't code-signed, so Windows may warn you the first time.
 
